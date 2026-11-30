@@ -12,7 +12,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Setup Roc
-        uses: roc-lang/setup-roc@v19c9da4f0158ca74c4ac27d8999c17b5c2739cbf
+        uses: roc-lang/setup-roc@19c9da4f0158ca74c4ac27d8999c17b5c2739cbf
         with:
           version: 0.1.0
 

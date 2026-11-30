@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Roc
+        uses: roc-lang/setup-roc@v4
+        with:
+          version: "0.1.0"
+
+      - name: Check formatting
+        run: roc fmt --check
+
+      - name: Checks
+        run: roc check
+
+      - name: Run tests
+        run: roc test

@@ -3,7 +3,7 @@ app [main!] {
 	roc: "0.1.0",
 }
 
-import Solutions/Day0 as Day0
+import Solutions/Day1 as Day1
 import cli.OsStr
 import cli.Path
 import cli.Stdout
@@ -17,16 +17,14 @@ run! = |args| {
 
 	input = Path.read_utf8!("inputs/day${day}")?
 
-	match day {
-		"0" => {
-			p1 = Day0.part1(input)?
-			p2 = Day0.part2(input)?
-			Stdout.line!("Part 1: ${p1.to_str()}")?
-			Stdout.line!("Part 2: ${p2.to_str()}")?
-			Ok({})
-		}
-		_ => Err(UnsupportedDay(day))
+	(part1, part2) = match day {
+		"1" => (Day1.part1(input), Day1.part2(input))
+		_ => ("Error", "Error")
 	}
+
+	_ = Stdout.line!("Part 1: ${part1}")
+	_ = Stdout.line!("Part 2: ${part2}")
+	Ok({})
 }
 
 main! = |args| run!(args)

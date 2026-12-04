@@ -1,6 +1,6 @@
 Day2 :: {}.{
 	part1 = |input| {
-		positions = to_positions(input)
+		positions = to_positions(input)?
 
 		(_, total) = List.fold(
 			positions,
@@ -17,34 +17,33 @@ Day2 :: {}.{
 			},
 		)
 
-		total.to_str()
+		Ok(total.to_str())
 	}
 
 	part2 = |input| {
+	    positions = to_positions(input)?
 		# We start at 'r'. Get the number for all the colors
 		# Get the distance once to the furthest color and then multiply by 6
-		freqs =
-			input
-				|> to_positions
-				|> List.fold(
+		freqs =List.fold(positions,
 					[1, 0, 0, 0, 0, 0],
 					|acc, pos| {
 						acc.update(pos, |val| val + 1).ok_or([])
 					},
 				)
 
-		(precalculated, valid_positions) = precalculate_repetitions(freqs)
-		travel(0, valid_positions, precalculated).to_str()
+		(precalculated, valid_positions, _) = precalculate_repetitions(freqs)?
+		total = travel(0, valid_positions, precalculated)?
+		Ok(total.to_str())
 	}
 
 }
 
 travel = |idx, freqs, total| {
 	if List.count_if(freqs, |x| x != 0) < 2 {
-		total
+		Ok(total)
 	} else {
-		(new_idx, new_freqs) = furthest(idx, freqs)
-		travel(new_idx, new_freqs.set(idx, 0).ok_or([]), total + distance(idx, new_idx))
+		(new_idx, new_freqs) = furthest(idx, freqs)?
+		travel(new_idx, new_freqs.set(idx, 0)?, total + distance(idx, new_idx))
 	}
 }
 
@@ -53,10 +52,9 @@ furthest = |idx, freqs| {
 		[0, 1, 2, 3, 4, 5]
 			|> List.keep_if(|x| x != idx and List.get(freqs, x).is_eq(Ok(1)))
 			|> List.sort_by_reversed(|x| distance(idx, x))
-			|> List.get(0)
-			|> Try.ok_or(0)
+			|> List.get(0)?
 
-	(new_idx, freqs.set(idx, 0).ok_or([]))
+	Ok((new_idx, freqs.set(idx, 0)?))
 }
 
 distance = |src, dest| if src > dest {
@@ -67,41 +65,41 @@ distance = |src, dest| if src > dest {
 
 precalculate_repetitions = |frequencies| {
 	frequencies
-		|> List.fold_with_index(
-			(0, frequencies),
-			|(acc, freqs), elem, idx| {
-				if elem > 1 {
-					(acc + (elem - 1) * 6, freqs.set(idx, 1).ok_or([]))
+		|> List.fold_try(
+			(0, frequencies, 0),
+			|(acc, freqs, idx), elem| {
+			    if elem > 1 {
+					Ok((acc + (elem - 1) * 6, freqs.set(idx, 1)?, idx + 1))
 				} else {
-					(acc, freqs)
+					Ok((acc, freqs, idx + 1))
 				}
 			},
 		)
 }
 
-to_positions : Str -> List(U64)
+
 to_positions = |input| {
 	input
 		|> Str.trim
 		|> Str.to_utf8
-		|> List.map(
+		|> List.map_try(
 			|character| {
 				match character {
-					'r' => 0
-					'o' => 1
-					'y' => 2
-					'g' => 3
-					'b' => 4
-					'v' => 5
-					_ => 0
+					'r' => Ok(0_.U64)
+					'o' => Ok(1)
+					'y' => Ok(2)
+					'g' => Ok(3)
+					'b' => Ok(4)
+					'v' => Ok(5)
+					_ => Err(UnsupportedCharacter)
 				}
 			},
 		)
 }
 
-expect Day2.part1("obbvb").is_eq("16")
-expect Day2.part1("roygbv").is_eq("11")
-expect Day2.part1("vbgyor").is_eq("30")
-expect Day2.part1("vvvvvv").is_eq("35")
-expect Day2.part2("rybryb").is_eq("32")
-expect Day2.part2("vrvbvg").is_eq("33")
+expect Day2.part1("obbvb").is_eq(Ok("16"))
+expect Day2.part1("roygbv").is_eq(Ok("11"))
+expect Day2.part1("vbgyor").is_eq(Ok("30"))
+expect Day2.part1("vvvvvv").is_eq(Ok("35"))
+expect Day2.part2("rybryb").is_eq(Ok("32"))
+expect Day2.part2("vrvbvg").is_eq(Ok("33"))

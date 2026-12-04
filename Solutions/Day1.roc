@@ -1,6 +1,6 @@
 Day1 :: {}.{
 	part1 = |input| {
-		numbers = parse_numbers(input).ok_or([])
+		numbers = parse_numbers(input)?
 
 		numbers
 			|> frequencies
@@ -9,10 +9,12 @@ Day1 :: {}.{
 			|> List.take_first(3)
 			|> List.fold(1, |acc, (id, _freq)| id * acc)
 			|> U64.to_str
+            |> Ok
+
 	}
 
 	part2 = |input| {
-		numbers = parse_numbers(input).ok_or([])
+		numbers = parse_numbers(input)?
 
 		numbers
 			|> frequencies
@@ -21,6 +23,7 @@ Day1 :: {}.{
 			|> List.take_first(3)
 			|> List.fold(1, |acc, (id, _freq)| id * acc)
 			|> U64.to_str
+            |> Ok
 	}
 }
 
@@ -69,5 +72,5 @@ test_input = \\57
 	\\43
 	\\76
 
-expect Day1.part1(test_input).is_eq("186276")
-expect Day1.part2(test_input).is_eq("193050")
+expect Day1.part1(test_input).is_eq(Ok("186276"))
+expect Day1.part2(test_input).is_eq(Ok("193050"))

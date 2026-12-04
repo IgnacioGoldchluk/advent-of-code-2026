@@ -19,8 +19,8 @@ run! = |args| {
 	input = Path.read_utf8!("inputs/day${day}")?
 
 	(part1, part2) = match day {
-		"1" => (Day1.part1(input), Day1.part2(input))
-		"2" => (Day2.part1(input), Day2.part2(input))
+		"1" => (Day1.part1(input)?, Day1.part2(input)?)
+		"2" => (Day2.part1(input)?, Day2.part2(input)?)
 		_ => ("Error", "Error")
 	}
 

@@ -4,4 +4,4 @@
 - `roc -- ${DAY}`: Execute the given day, for example `roc -- 1`
 - `roc test`: Run tests
 - `roc check`: Check for errors
-- `roc fmt`: Format the code
+- `roc fmt .`: Format the code

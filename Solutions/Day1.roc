@@ -9,8 +9,7 @@ Day1 :: {}.{
 			|> List.take_first(3)
 			|> List.fold(1, |acc, (id, _freq)| id * acc)
 			|> U64.to_str
-            |> Ok
-
+			|> Ok
 	}
 
 	part2 = |input| {
@@ -23,7 +22,7 @@ Day1 :: {}.{
 			|> List.take_first(3)
 			|> List.fold(1, |acc, (id, _freq)| id * acc)
 			|> U64.to_str
-            |> Ok
+			|> Ok
 	}
 }
 

@@ -21,15 +21,16 @@ Day2 :: {}.{
 	}
 
 	part2 = |input| {
-	    positions = to_positions(input)?
+		positions = to_positions(input)?
 		# We start at 'r'. Get the number for all the colors
 		# Get the distance once to the furthest color and then multiply by 6
-		freqs =List.fold(positions,
-					[1, 0, 0, 0, 0, 0],
-					|acc, pos| {
-						acc.update(pos, |val| val + 1).ok_or([])
-					},
-				)
+		freqs = List.fold(
+			positions,
+			[1, 0, 0, 0, 0, 0],
+			|acc, pos| {
+				acc.update(pos, |val| val + 1).ok_or([])
+			},
+		)
 
 		(precalculated, valid_positions, _) = precalculate_repetitions(freqs)?
 		total = travel(0, valid_positions, precalculated)?
@@ -68,7 +69,7 @@ precalculate_repetitions = |frequencies| {
 		|> List.fold_try(
 			(0, frequencies, 0),
 			|(acc, freqs, idx), elem| {
-			    if elem > 1 {
+				if elem > 1 {
 					Ok((acc + (elem - 1) * 6, freqs.set(idx, 1)?, idx + 1))
 				} else {
 					Ok((acc, freqs, idx + 1))
@@ -76,7 +77,6 @@ precalculate_repetitions = |frequencies| {
 			},
 		)
 }
-
 
 to_positions = |input| {
 	input

@@ -3,42 +3,26 @@ Day5 :: {}.{
 		commands = input |> Str.trim |> Str.split_on(" ") |> List.map_try(parse_button)?
 
 		results =
-			commands
-				|> List.fold_try(
-					Set.empty(),
-					|acc, cmd| {
-						commands
-							|> List.fold_try(
-								acc,
-								|acc2, cmd2| {
-									commands
-										|> List.fold_try(
-											acc2,
-											|acc3, cmd3| {
-												Ok(Set.insert(acc3, apply_commands(0, [cmd, cmd2, cmd3])?))
-											},
-										)
-								},
-							)
-					},
-				)?
+			List.fold_try(
+				commands,
+				Set.empty(),
+				|acc, cmd| {
+					List.fold_try(
+						commands,
+						acc,
+						|acc2, cmd2| {
+							List.fold_try(commands, acc2, |acc3, cmd3| Ok(Set.insert(acc3, apply_commands(0, [cmd, cmd2, cmd3])?)))
+						},
+					)
+				},
+			)?
 
-		results
-			|> Set.to_list
-			|> List.sum
-			|> U64.to_str
-			|> Ok
+		results |> Set.to_list |> List.sum |> U64.to_str |> Ok
 	}
 	part2 = |input| {
 		commands = input |> Str.trim |> Str.split_on(" ") |> List.map_try(parse_button)?
-
 		values = collect_all(commands, Set.single(0), Set.single(0))?
-
-		values
-			|> Set.to_list
-			|> List.sum
-			|> U64.to_str
-			|> Ok
+		values |> Set.to_list |> List.sum |> U64.to_str |> Ok
 	}
 }
 
@@ -101,17 +85,12 @@ parse_button = |input| {
 	}
 }
 
-to_octal = |number| {
-	var $result = 0
-	var $place = 1
-	var $n = number
-	while $n > 0 {
-		$result = $result + ($n % 8) * $place
-		$place = $place * 10
-		$n = $n // 8
-	}
+to_octal = |n| do_octal(n, 1, 0)
 
-	$result
+do_octal = |n, pos, res| if n == 0 {
+	res
+} else {
+	do_octal(n // 8, pos * 10, res + (n % 8) * pos)
 }
 
 example = "[9] [*9] [/2] [1->9] [oct] [bksp]"

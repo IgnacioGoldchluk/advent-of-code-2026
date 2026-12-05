@@ -32,7 +32,7 @@ Day5 :: {}.{
 	part2 = |input| {
 		commands = input |> Str.trim |> Str.split_on(" ") |> List.map_try(parse_button)?
 
-		values = collect_all(commands, Set.single(0))?
+		values = collect_all(commands, Set.single(0), Set.single(0))?
 
 		values
 			|> Set.to_list
@@ -42,30 +42,30 @@ Day5 :: {}.{
 	}
 }
 
-collect_all = |commands, existing_numbers| {
-	new_numbers = List.fold_try(
-		commands,
-		Set.empty(),
-		|acc, cmd| {
-			Set.to_list(existing_numbers).fold_try(
-				acc,
-				|acc2, number| {
-					value = apply_command(number, cmd)?
-					if existing_numbers.contains(value) or value > 9_999 {
-						Ok(acc2)
-					} else {
-						Ok(Set.insert(acc2, value))
-					}
-				},
-
-			)
-		},
-	)?
-
+collect_all = |commands, existing_numbers, new_numbers| {
 	if Set.is_empty(new_numbers) {
 		Ok(existing_numbers)
 	} else {
-		collect_all(commands, Set.union(existing_numbers, new_numbers))
+		new_unseen = List.fold_try(
+			commands,
+			Set.empty(),
+			|acc, cmd| {
+				Set.to_list(new_numbers).fold_try(
+					acc,
+					|acc2, number| {
+						value = apply_command(number, cmd)?
+						if existing_numbers.contains(value) or value > 9_999 {
+							Ok(acc2)
+						} else {
+							Ok(Set.insert(acc2, value))
+						}
+					},
+
+				)
+			},
+		)?
+
+		collect_all(commands, Set.union(existing_numbers, new_unseen), new_unseen)
 	}
 }
 

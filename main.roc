@@ -8,6 +8,7 @@ import Solutions/Day2 as Day2
 import Solutions/Day3 as Day3
 import Solutions/Day4 as Day4
 import Solutions/Day5 as Day5
+import Solutions/Day6 as Day6
 import cli.OsStr
 import cli.Path
 import cli.Stdout
@@ -27,6 +28,7 @@ run! = |args| {
 		"3" => (Day3.part1(input)?, Day3.part2(input)?)
 		"4" => (Day4.part1(input)?, Day4.part2(input)?)
 		"5" => (Day5.part1(input)?, Day5.part2(input)?)
+		"6" => (Day6.part1(input)?, Day6.part2(input)?)
 		_ => ("Error", "Error")
 	}
 

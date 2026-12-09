@@ -18,14 +18,8 @@ Day8 :: {}.{
 }
 
 iteration = |position, seed_length| {
-	var $steps = 1
-	target = (position - seed_length) * 2
-
-	while ($steps * ($steps + 1)) < target {
-		$steps = $steps + 1
-	}
-
-	$steps
+	target = position.to_dec() - seed_length.to_dec()
+	(((1 + 8 * target).sqrt() - 1) / 2).ceiling().to_u64_wrap()
 }
 
 character_at = |seed, position, seed_length| {

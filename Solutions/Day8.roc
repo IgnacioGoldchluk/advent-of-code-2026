@@ -1,20 +1,15 @@
 Day8 :: {}.{
-	part1 = |input| {
-		{ seed, start_pos, length } = parse(input)?
-		seed_length = seed.len()
+	part1 = |input| solve(input, 0)
+	part2 = |input| solve(input, 100000000000000)
+}
 
-		(0..<length).iter().map(|offset| character_at(seed, start_pos + offset, seed_length))
-			|> List.from_iter
-			|> Str.from_utf8
-	}
-	part2 = |input| {
-		{ seed, start_pos, length } = parse(input)?
-		seed_length = seed.len()
+solve = |input, offset| {
+	{ seed, start_pos, length } = parse(input)?
+	seed_length = seed.len()
 
-		(0..<length).iter().map(|offset| character_at(seed, start_pos + 100000000000000 + offset, seed_length))
-			|> List.from_iter
-			|> Str.from_utf8
-	}
+	(0..<length).iter().map(|offs| character_at(seed, start_pos + offset + offs, seed_length))
+		|> List.from_iter
+		|> Str.from_utf8
 }
 
 iteration = |position, seed_length| {

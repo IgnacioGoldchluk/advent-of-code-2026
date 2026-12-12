@@ -89,9 +89,7 @@ apply_reverse_instruction = |ranges, instruction| {
 
 	match condition {
 		"" => new_ranges
-		cond => {
-			List.join([intersection(new_ranges, cond_range(cond)), intersection(ranges, not_cond_range(cond))])
-		}
+		cond => List.join([intersection(new_ranges, cond_range(cond)), intersection(ranges, not_cond_range(cond))])
 	}
 		|> merge
 }
@@ -104,18 +102,10 @@ matches_condition = |acc, cond| match cond {
 
 apply_instruction : I128, Str -> Try(I128, _)
 apply_instruction = |acc, instruction| match instruction {
-	"acc = ${num} - acc if ${cond}" => {
-		if (matches_condition(acc, cond)) Ok(I128.from_str(num)? - acc) else Ok(acc)
-	}
-	"acc = ${num} - acc if ${cond}" => {
-		if (matches_condition(acc, cond)) Ok(I128.from_str(num)? - acc) else Ok(acc)
-	}
-	"acc = acc + ${num} if ${cond}" => {
-		if (matches_condition(acc, cond)) Ok(acc + I128.from_str(num)?) else Ok(acc)
-	}
-	"acc = acc + ${num} if ${cond}" => {
-		if (matches_condition(acc, cond)) Ok(acc + I128.from_str(num)?) else Ok(acc)
-	}
+	"acc = ${num} - acc if ${cond}" => if (matches_condition(acc, cond)) Ok(I128.from_str(num)? - acc) else Ok(acc)
+	"acc = ${num} - acc if ${cond}" => if (matches_condition(acc, cond)) Ok(I128.from_str(num)? - acc) else Ok(acc)
+	"acc = acc + ${num} if ${cond}" => if (matches_condition(acc, cond)) Ok(acc + I128.from_str(num)?) else Ok(acc)
+	"acc = acc + ${num} if ${cond}" => if (matches_condition(acc, cond)) Ok(acc + I128.from_str(num)?) else Ok(acc)
 	"acc = acc + ${num}" => Ok(acc + I128.from_str(num)?)
 	"acc = ${num} - acc" => Ok(I128.from_str(num)? - acc)
 	e => crash "Invalid instruction: ${e}"

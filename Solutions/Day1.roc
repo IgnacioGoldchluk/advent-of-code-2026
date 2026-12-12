@@ -26,28 +26,9 @@ Day1 :: {}.{
 	}
 }
 
-parse_numbers = |input| {
-	input |> Str.trim |> Str.split_on("\n") |> List.map_try(U64.from_str)
-}
+parse_numbers = |input| input |> Str.trim |> Str.split_on("\n") |> List.map_try(U64.from_str)
 
-frequencies = |numbers| {
-	List.fold(
-		numbers,
-		Dict.empty(),
-		|freqs, id| {
-			Dict.update(
-				freqs,
-				id,
-				|current_freq| {
-					match current_freq {
-						Ok(num) => Ok(num + 1)
-						Err(_) => Ok(1)
-					}
-				},
-			)
-		},
-	)
-}
+frequencies = |numbers| List.fold(numbers, Dict.empty(), |freqs, id| freqs.update(id, |curr| Ok((curr ?? 0) + 1)))
 
 test_input = \\57
 	\\57

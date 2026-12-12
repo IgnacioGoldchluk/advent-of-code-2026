@@ -58,11 +58,7 @@ furthest = |idx, freqs| {
 	Ok((new_idx, freqs.set(idx, 0)?))
 }
 
-distance = |src, dest| if src > dest {
-	6 - src + dest
-} else {
-	dest - src
-}
+distance = |src, dest| if (src > dest) 6 - src + dest else dest - src
 
 precalculate_repetitions = |frequencies| {
 	frequencies

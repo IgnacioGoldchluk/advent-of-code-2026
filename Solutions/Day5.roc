@@ -87,11 +87,7 @@ parse_button = |input| {
 
 to_octal = |n| do_octal(n, 1, 0)
 
-do_octal = |n, pos, res| if n == 0 {
-	res
-} else {
-	do_octal(n // 8, pos * 10, res + (n % 8) * pos)
-}
+do_octal = |n, pos, res| if (n == 0) res else do_octal(n // 8, pos * 10, res + (n % 8) * pos)
 
 example = "[9] [*9] [/2] [1->9] [oct] [bksp]"
 expect Day5.part1(example).is_eq(Ok("4268"))

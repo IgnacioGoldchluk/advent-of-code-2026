@@ -6,11 +6,7 @@ Rational :: { num : I128, den : I128 }.{
 			{ num: 0, den: 1 }
 		} else {
 			# Represent as irreductible with sign in the numerator
-			sign = if den < 0 {
-				-1
-			} else {
-				1
-			}
+			sign = if (den < 0) -1 else 1
 			n = num * sign
 			d = den * sign
 			g = gcd_neg(n, d)
@@ -42,13 +38,7 @@ Rational :: { num : I128, den : I128 }.{
 	times = |{ num: a_num, den: a_den }, { num: b_num, den: b_den }| new(a_num * b_num, a_den * b_den)
 
 	to_str : Rational -> Str
-	to_str = |{ num: n, den: d }| {
-		if d == 1 {
-			I128.to_str(n)
-		} else {
-			"${I128.to_str(n)}/${I128.to_str(d)}"
-		}
-	}
+	to_str = |{ num: n, den: d }| if (d == 1) I128.to_str(n) else "${I128.to_str(n)}/${I128.to_str(d)}"
 }
 
 Equation := { coeffs : Dict(Str, Rational), rx : Rational, ry : Rational }
@@ -64,17 +54,9 @@ Day7 :: {}.{
 	part2 = |input| solve(input, "X")
 }
 
-gcd_neg = |a, b| if a < 0 or b < 0 {
-	gcd(a.abs(), b.abs())
-} else {
-	gcd(a, b)
-}
+gcd_neg = |a, b| if (a < 0 or b < 0) gcd(a.abs(), b.abs()) else gcd(a, b)
 
-gcd = |a, b| if b == 0 {
-	a
-} else {
-	gcd(b, a % b)
-}
+gcd = |a, b| if (b == 0) a else gcd(b, a % b)
 
 add_coeff = |coeffs, key, delta| {
 	if delta == zero {
@@ -84,11 +66,7 @@ add_coeff = |coeffs, key, delta| {
 			Ok(cur) => cur + delta
 			Err(_) => delta
 		}
-		if updated == zero {
-			Dict.remove(coeffs, key)
-		} else {
-			Dict.insert(coeffs, key, updated)
-		}
+		if (updated == zero) Dict.remove(coeffs, key) else Dict.insert(coeffs, key, updated)
 	}
 }
 
@@ -99,11 +77,7 @@ pop_shortest_row = |rows| {
 		(Dict.len(first.coeffs), 0, 0),
 		|(best_len, best_i, idx), row| {
 			len = Dict.len(row.coeffs)
-			if len < best_len {
-				(len, idx, idx + 1)
-			} else {
-				(best_len, best_i, idx + 1)
-			}
+			if (len < best_len) (len, idx, idx + 1) else (best_len, best_i, idx + 1)
 		},
 	)
 	pivot = List.get(rows, best_idx)?

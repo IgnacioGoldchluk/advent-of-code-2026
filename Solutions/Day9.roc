@@ -128,11 +128,7 @@ set_knowns = |grid| {
 				},
 			)
 
-	if changed {
-		set_knowns(new_grid)
-	} else {
-		new_grid
-	}
+	if (changed) set_knowns(new_grid) else new_grid
 }
 
 new_direction : Direction, U8 -> Direction

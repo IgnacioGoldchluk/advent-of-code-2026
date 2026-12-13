@@ -92,42 +92,53 @@ min_instructions = |grid| {
 		|> List.sum
 }
 
-find_new_min = |start_min, todo| {
+find_new_min = |start_min, to_visit| {
+	# Next distanc >= start_min in the buckets that contains positions to traverse
 	var $new_min = start_min
-	while List.is_empty(List.get(todo, $new_min) ?? crash "Unreachable") {
+	while (Dict.get(to_visit, $new_min) ?? []) |> List.is_empty {
 		$new_min = $new_min + 1
 	}
 	$new_min
 }
 
-a_star : U64, Set(BotGroup), List(List(BotGroup)), (BotGroup -> U64), Dict(Position, List(Position)), BotGroup -> U64
-a_star = |min_possible, seen, todo, heuristic, moves, robots| {
-	if heuristic(robots) == 0 {
+pop_first = |l| match l {
+	Ok([_first, .. as rest]) => Ok(rest)
+	_ => Err(Missing)
+}
+
+prepend = |list, value| match list {
+	Ok(l) => Ok(List.prepend(l, value))
+	_ => Ok([value])
+}
+
+a_star : U64, Set(BotGroup), Dict(U64, List(BotGroup)), (BotGroup -> U64), Dict(Position, List(Position)), BotGroup -> U64
+a_star = |min_possible, seen, to_visit, max_distance, moves, robots| {
+	if max_distance(robots) == 0 {
 		min_possible
 	} else {
-		new_min = find_new_min(min_possible, todo)
-		new_robots = (List.get(todo, new_min) ?? []) |> List.last ?? crash "Unreachable"
-		new_todo = List.update(todo, new_min, |positions| List.drop_last(positions, 1)) ?? crash "Unreachable"
+		new_min = find_new_min(min_possible, to_visit)
+		new_robots = (Dict.get(to_visit, new_min) ?? []) |> List.first ?? crash "Unreachable"
+		new_to_visit = Dict.update(to_visit, new_min, pop_first)
 
 		if seen.contains(new_robots) {
-			a_star(new_min, seen, new_todo, heuristic, moves, new_robots)
+			a_star(new_min, seen, new_to_visit, max_distance, moves, new_robots)
 		} else {
 			new_seen = Set.insert(seen, new_robots)
-			g = new_min - heuristic(new_robots) + 1
+			g = new_min - max_distance(new_robots) + 1
 			final_todo = List.fold(
 				[0, 1, 2, 3],
-				new_todo,
-				|td, idx| {
+				new_to_visit,
+				|tv, idx| {
 					next = List.map_try(new_robots, |p| (moves.get(p) ?? []) |> List.get(idx)) ?? crash "Unreachable"
 
 					if new_seen.contains(next) {
-						td
+						tv
 					} else {
-						List.update(td, g + heuristic(next), |rp| List.append(rp, next)) ?? crash "Unreachable"
+						Dict.update(tv, g + max_distance(next), |rp| prepend(rp, next))
 					}
 				},
 			)
-			a_star(new_min, new_seen, final_todo, heuristic, moves, new_robots)
+			a_star(new_min, new_seen, final_todo, max_distance, moves, new_robots)
 		}
 	}
 }
@@ -142,11 +153,11 @@ min_instructions_broadcast = |grid| {
 
 	distances = get_distances(shelters, initial, grid)
 
-	heuristic = |ps| List.map(ps, |p| Dict.get(distances, p) ?? U64.highest) |> List.max ?? U64.highest
+	max_distance = |ps| List.map(ps, |p| Dict.get(distances, p) ?? U64.highest) |> List.max ?? U64.highest
 
-	min_possible = heuristic(robots)
-	todo = List.repeat([], 1_000) |> List.set(min_possible, [robots]) ?? crash "Unreachable"
-	a_star(min_possible, Set.empty(), todo, heuristic, moves, robots)
+	min_possible = max_distance(robots)
+	to_visit = Dict.single(min_possible, [robots])
+	a_star(min_possible, Set.empty(), to_visit, max_distance, moves, robots)
 }
 
 expect {
